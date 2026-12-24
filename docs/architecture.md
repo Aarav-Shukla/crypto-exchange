@@ -1,7 +1,8 @@
 # Design for the simulated exchange
 
-The current scaffold only checks builds, module loading, API liveness and UI rendering.
-Everything below is a proposed design. Start with one market and one backend process.
+The C++ order book stores and cancels resting orders on both sides and matches
+incoming limit buys. The caller handles unfilled lots and serializes access.
+The backend integration, accounting and settlement flows below are planned.
 
 ## Ownership and command flow
 
@@ -39,7 +40,8 @@ limit end-to-end throughput. Measure native execution separately before batching
 
 ## Book and accounting
 
-Use descending bid and ascending ask maps. Each price holds a FIFO std::list
+Both price maps sort in ascending order. The best bid comes from `bids_.rbegin()`
+and the best ask from `asks_.begin()`. Each price holds a FIFO `std::list`
 so an ID hash index can retain stable level and order iterators. A queue alone
 makes middle cancellation linear. With L levels, N live orders and F fills,
 insert costs O(log L), lookup and iterator cancellation average amortized O(1),
